@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d120b">
+<title>La Malle sans Adresse</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎩</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almendra:ital@0;1&family=Cinzel+Decorative:wght@700&family=Limelight&family=Merriweather:wght@700&family=Nunito:wght@600;700;800&family=Poiret+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --parch:#F4EBD9; --parch2:#EAE0C8; --ink:#2C1E16; --leather:#5a3420; --leather2:#33190d;
+  --brass:#c39a4e; --brass2:#f0d491; --red:#7d2a1e; --green:#3f5a32;
+  --sw:min(640px, calc(100vw - 36px), calc((100vh - 78px) / 1.5));
+}
+@supports (height:100dvh){:root{--sw:min(640px, calc(100vw - 36px), calc((100dvh - 78px) / 1.5))}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font:600 16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(circle at 50% 30%,#4a3325,#120a06 80%);
+  display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
+button{font:800 1em Nunito,system-ui,sans-serif;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #2f6f8f;outline-offset:2px}
+
+/* ---------- Console ---------- */
+#console{display:flex;flex-direction:column;align-items:center;padding:12px 14px;border-radius:26px;
+  background:linear-gradient(145deg,#6b4129,#2e170c 60%,#4a2817);
+  box-shadow:0 18px 50px #000a,inset 0 0 0 2px #c39a4e66,inset 0 0 0 6px #0004}
+.screen{width:var(--sw);aspect-ratio:4/3;position:relative;overflow:hidden;background:#000;
+  border:3px solid #140a05;border-radius:8px;box-shadow:0 0 0 2px var(--brass);container-type:inline-size;flex:none}
+#hinge{height:20px;width:70%;display:flex;justify-content:space-between;align-items:center}
+#hinge::before,#hinge::after{content:"";width:26%;height:9px;border-radius:5px;background:linear-gradient(var(--brass2),#7a5a22)}
+#hinge span{font:400 11px 'Poiret One',sans-serif;color:var(--brass2);letter-spacing:3px}
+
+/* ---------- Écran du haut : scène ---------- */
+#decor,.layer,.layer img{position:absolute;inset:0;width:100%;height:100%}
+.layer{animation:fade .6s ease both}
+.layer img{object-fit:cover}
+.bg-bureau{background:radial-gradient(circle at 75% 25%,#e9c98a 0 6%,#8a6236 30%,#3b2415 75%)}
+.bg-marche{background:linear-gradient(#cdb891 0 45%,#8d7250 45% 60%,#57422e)}
+.bg-malle{background:radial-gradient(ellipse at 50% 60%,#b3834d,#3a2213 75%)}
+.bg-carte{background:repeating-linear-gradient(0deg,#0000 0 31px,#6b4a2a33 31px 32px),repeating-linear-gradient(90deg,#0000 0 31px,#6b4a2a33 31px 32px),radial-gradient(#e6d5ab,#a98a5c)}
+.bg-revelation{background:radial-gradient(circle at 50% 45%,#fff3c4,#d9a54e 35%,#5a3218)}
+.layer::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 60px #000a}
+#sprites{position:absolute;inset:0;pointer-events:none}
+.sprite{position:absolute;bottom:35%;height:56%;width:34%;display:flex;align-items:flex-end;justify-content:center;animation:enter .55s ease both}
+.sprite.gauche{left:3%}.sprite.droite{right:3%;--dx:30px}.sprite.centre{left:33%;--dx:0px}
+.sprite img{max-width:100%;max-height:100%;object-fit:contain;object-position:bottom}
+.sil{height:100%;width:100%;position:relative}
+.sil svg{width:100%;height:100%;display:block}
+.sil b{position:absolute;left:50%;top:62%;transform:translateX(-50%);font:700 3.2cqw Merriweather,serif;color:var(--parch)}
+.sil i{position:absolute;right:8%;top:0;font:400 7cqw Limelight,serif;color:var(--brass2);text-shadow:2px 2px 0 #0008}
+.prop{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-size:20cqw;line-height:1;animation:fade .6s both}
+.prop img{width:34cqw;max-height:40cqw;object-fit:contain}
+#place{position:absolute;left:2%;top:2.5%;z-index:3;max-width:70%;padding:.15em .9em;font:italic 400 clamp(13px,3.6cqw,21px) Almendra,serif;
+  background:var(--parch);border:2px solid var(--leather);border-radius:3px;box-shadow:2px 2px 0 #0006}
+#tools{position:absolute;right:2%;top:2.5%;z-index:4;display:flex;gap:6px}
+.round{width:40px;height:40px;border-radius:50%;border:2px solid var(--brass2);background:radial-gradient(circle at 35% 30%,#8a5636,var(--leather2));color:var(--brass2);font-size:19px;box-shadow:2px 2px 0 #0007}
+#dialog{position:absolute;left:2%;right:2%;bottom:2.5%;height:36%;z-index:3;cursor:pointer;display:flex;padding:5% 3% 2%;
+  background:linear-gradient(var(--parch),var(--parch2));border:3px solid var(--leather);border-radius:12px;box-shadow:inset 0 0 0 2px var(--brass),0 3px 0 #0007}
+.has-cadre #dialog{background:var(--cadre) center/100% 100%;border-color:transparent;box-shadow:none}
+#speaker{position:absolute;left:4%;top:0;transform:translateY(-55%);padding:.15em 1em;font:700 clamp(11px,3cqw,17px) Merriweather,serif;
+  color:var(--parch);background:var(--leather);border:2px solid var(--brass);border-radius:5px}
+#line{flex:1;min-width:0;overflow-y:auto;font-size:clamp(13px,3.2cqw,19px);line-height:1.38}
+strong{font-weight:700;color:var(--red)}
+#next{position:absolute;right:10px;bottom:2px;color:var(--red);animation:bob 1s infinite alternate;visibility:hidden}
+
+/* ---------- Écran du bas : interaction ---------- */
+#bottom{background:var(--parch);font-size:clamp(13px,3cqw,17px)}
+#view{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:.6em;padding:3%;overflow:auto;animation:fade .45s both}
+#view.leather{background:radial-gradient(circle,#0000 40%,#0006),repeating-linear-gradient(45deg,#5a3420 0 3px,#55301d 3px 6px);color:var(--parch)}
+#view.paper{background:radial-gradient(circle,#0000 55%,#8a643033),var(--parch)}
+.has-parch #view.paper{background:var(--parchImg) center/100% 100%}
+.btn{padding:.55em 1.1em;border-radius:8px;border:2px solid var(--leather);background:linear-gradient(#fbe7b4,#c89c50);box-shadow:0 3px 0 var(--leather2)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--leather2)}
+.btn:disabled{filter:grayscale(1);opacity:.5;cursor:default}
+.btn.wide{width:min(100%,280px)}
+.btn.main{background:linear-gradient(#b4503a,#7d2a1e);color:#fff4dd}
+.row{display:flex;flex-wrap:wrap;gap:.6em;justify-content:center;align-items:center;flex:none}
+.center{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:.9em;text-align:center;width:100%}
+h1{font:700 clamp(24px,8cqw,48px)/1.1 'Cinzel Decorative',serif;text-shadow:2px 2px 0 rgba(0,0,0,.35);color:var(--brass2)}
+h2{font:700 clamp(18px,5cqw,28px)/1.2 'Cinzel Decorative',serif;text-shadow:2px 2px 0 rgba(0,0,0,.2)}
+.sub{font:italic 400 1.25em Almendra,serif}
+.num{font:400 1.05em Limelight,serif;color:var(--red);text-shadow:2px 2px 0 rgba(0,0,0,.2)}
+.ptitle{font:400 1.45em/1.15 Limelight,serif;text-shadow:2px 2px 0 rgba(0,0,0,.2);text-align:center}
+.meta{font:400 1.05em 'Poiret One',sans-serif;display:flex;gap:1em;justify-content:center}
+.head{width:100%;text-align:center;flex:none;border-bottom:3px double var(--leather)}
+.text{width:100%;flex:1 1 0;min-height:90px;overflow:auto;padding:0 .3em}
+.text p{margin-bottom:.5em}
+.answer{display:flex;gap:.8em;justify-content:center;width:100%;flex:none}
+.answer label{display:flex;flex-direction:column;align-items:center;font:400 .95em 'Poiret One',sans-serif;flex:1;max-width:340px}
+.answer input{width:100%;font:800 max(16px,1.3em) Nunito,sans-serif;text-align:center;padding:.25em;background:#fffaf0;color:var(--ink);border:2px solid var(--leather);border-radius:6px;box-shadow:inset 0 2px 4px #0003}
+.keys .btn{padding:.2em .8em;min-width:2.6em}
+.actions{flex-wrap:nowrap;width:100%}
+.actions .btn{flex:1;padding:.55em .2em}
+.plates{display:grid;grid-template-columns:1fr 1fr;gap:.7em;width:100%;flex:1;min-height:0}
+.plate{border-radius:10px;border:2px solid #4d3510;padding:.3em;background:linear-gradient(135deg,#f3dca0,#b88c43 55%,#e3c077);box-shadow:0 3px 0 #0007,inset 0 0 0 3px #0002;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.plate:disabled{filter:grayscale(.8) brightness(.65);cursor:default}
+.plate .n{font:400 1.15em Limelight,serif}
+.plate small{font:700 .85em Nunito,sans-serif}
+.plate.trunk{grid-column:1/-1;flex-direction:row;gap:.6em}
+.ico{display:inline-block;vertical-align:middle;line-height:1}
+img.ico{width:1.6em;height:1.6em;object-fit:contain}
+
+/* ---------- Fenêtres ---------- */
+#modal{position:fixed;inset:0;z-index:20;background:#0d0703cc;display:flex;align-items:center;justify-content:center;padding:14px;animation:fade .25s both}
+#modal[hidden]{display:none}
+#box{width:min(100%,520px);max-height:100%;overflow:auto;border-radius:16px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
+  background:var(--parch);border:4px solid var(--leather);box-shadow:inset 0 0 0 2px var(--brass),0 10px 40px #000a;animation:pop .35s both}
+#box.leather{background:repeating-linear-gradient(45deg,#5a3420 0 3px,#55301d 3px 6px);color:var(--brass2)}
+#box.good h2{font:400 46px Limelight,serif;color:var(--green)}
+#box.bad h2{font:400 26px Limelight,serif;color:var(--red)}
+#box.bad{animation:shake .5s}
+.burst{font-size:52px;animation:pop .7s both}
+.card{width:100%;text-align:left;background:#fffaf0;border:2px solid var(--brass);border-radius:8px;padding:8px 12px;color:var(--ink)}
+.coin{width:54px;height:54px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:26px;border:3px solid #8a6417;background:radial-gradient(circle at 35% 30%,#fff1b0,#d9a21f 60%,#94690f);overflow:hidden}
+.coin img{width:100%;height:100%;object-fit:contain}
+.coin.off{filter:grayscale(1);opacity:.45}
+.coin.flip{animation:flip .9s ease}
+.pad{width:100%;height:min(300px,45vh);border:2px solid var(--leather);border-radius:6px;color:var(--ink);
+  background:repeating-linear-gradient(0deg,#0000 0 21px,#4a78a044 21px 22px),repeating-linear-gradient(90deg,#0000 0 21px,#4a78a044 21px 22px),#fdfbf4}
+canvas.pad{touch-action:none;cursor:crosshair}
+textarea.pad{font:600 16px/22px Nunito,sans-serif;padding:0 6px;resize:none}
+
+/* ---------- Révélation ---------- */
+.postcard{width:100%;background:#fffaf0;border:2px solid var(--leather);border-radius:6px;padding:1em;text-align:center;box-shadow:3px 4px 0 #0004;animation:flipcard .8s both}
+.coords{font:400 1.5em Limelight,serif}
+.stamp{display:inline-block;margin:.4em;padding:.1em .8em;border:3px double var(--red);color:var(--red);font:700 2em 'Cinzel Decorative',serif;transform:rotate(-5deg);animation:pop .8s 1s both}
+.postcard a{color:var(--red);font-weight:800}
+
+@keyframes fade{from{opacity:0}}
+@keyframes enter{from{opacity:0;transform:translateX(var(--dx,-30px))}}
+@keyframes pop{from{opacity:0;scale:.6}70%{scale:1.05}}
+@keyframes bob{to{translate:0 -4px}}
+@keyframes shake{20%,60%{translate:-10px 0}40%,80%{translate:10px 0}}
+@keyframes flip{from{transform:rotateY(0) translateY(0)}50%{transform:rotateY(540deg) translateY(-22px)}to{transform:rotateY(1080deg)}}
+@keyframes flipcard{from{transform:perspective(700px) rotateY(90deg)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+
+/* Téléphone en portrait : écrans empilés sur toute la largeur */
+@media (max-width:700px) and (orientation:portrait){
+  :root{--sw:calc(100vw - 12px)}
+  body{align-items:flex-start}
+  #console{padding:6px 3px;border-radius:14px;width:100%;min-height:100vh;min-height:100dvh}
+  #bottom{aspect-ratio:auto;height:max(370px,calc(100vh - var(--sw) * .75 - 36px));height:max(370px,calc(100dvh - var(--sw) * .75 - 36px))}
+}
+/* Téléphone en paysage : écrans côte à côte */
+@media (orientation:landscape) and (max-height:560px){
+  :root{--sw:min(calc(50vw - 26px),calc((100vh - 24px) * 4 / 3))}
+  #console{flex-direction:row;padding:6px;border-radius:14px}
+  #hinge{width:8px}#hinge *,#hinge::before,#hinge::after{display:none}
+  #bottom{font-size:12px}
+  #view{gap:4px;padding:6px}
+  #view h2{font-size:17px}
+  #view h1{font-size:26px}
+  .ptitle{font-size:14px}
+  .text{min-height:40px}
+  .answer label{font-size:11px}
+  .answer input{padding:0;font-size:16px}
+  .keys .btn{padding:0 .6em}
+  .btn{padding:.3em .9em}
+  .plates{gap:5px}
+  .plate .n{font-size:13px}
+}
+.round{padding:0;overflow:hidden}.round img.emo{width:84%;height:84%;display:block;margin:auto;object-fit:contain}.sprite>*{filter:drop-shadow(0 0 9px rgba(20,8,2,.55)) drop-shadow(5px 6px 5px rgba(0,0,0,.35))}
+.round{position:relative}.round img.emo{position:absolute;left:8%;top:8%;width:84%;height:84%;margin:0}
+.prop>*{filter:drop-shadow(0 0 12px rgba(20,8,2,.65)) drop-shadow(5px 7px 6px rgba(0,0,0,.4))}
+#view.leather.title{justify-content:center;background:radial-gradient(circle,rgba(20,8,2,.45),rgba(20,8,2,.15) 75%);text-shadow:0 2px 8px #000}
+body:has(#view.title) :is(#dialog,#sprites,#prop){visibility:hidden}
+</style>
+</head>
+<body>
+<main id="console">
+  <section class="screen" id="top" aria-label="Scène">
+    <div id="decor"></div>
+    <div id="sprites"></div>
+    <div id="prop"></div>
+    <div id="place"></div>
+    <div id="tools">
+      <button class="round" id="menuBtn" aria-label="Ouvrir le menu">🎩</button>
+    </div>
+    <div id="dialog">
+      <span id="speaker"></span>
+      <div id="line" aria-live="polite"></div>
+      <span id="next">▼</span>
+    </div>
+  </section>
+  <div id="hinge"><span>✦</span></div>
+  <section class="screen" id="bottom" aria-label="Zone de jeu"><div id="view"></div></section>
+</main>
+<div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   1. ASSETS : tous les chemins sont ici.
+   Une image absente est remplacée automatiquement par un repli.
+   ===================================================================== */
+const ASSETS = {
+  backgrounds: {
+    bureau: "assets/backgrounds/fond_bureau.png",
+    marche: "assets/backgrounds/fond_marche.png",
+    malle: "assets/backgrounds/fond_malle.png",
+    carte: "assets/backgrounds/fond_carte.png",
+    revelation: "assets/backgrounds/fond_revelation.png",
+    titre: "assets/backgrounds/fond_titre.png",
+    e1: "assets/backgrounds/fond_e1.png",
+    e2: "assets/backgrounds/fond_e2.png",
+    e3: "assets/backgrounds/fond_e3.png",
+    e4: "assets/backgrounds/fond_e4.png",
+    finale: "assets/backgrounds/fond_finale.png",
+    verso: "assets/backgrounds/fond_verso.png"
+  },
+  sprites: {
+    layton: { neutre: "assets/sprites/layton_neutre.png", surpris: "assets/sprites/layton_surpris.png", sourire: "assets/sprites/layton_sourire.png", reflechi: "assets/sprites/layton_reflechi.png" },
+    luke:   { neutre: "assets/sprites/luke_neutre.png",   surpris: "assets/sprites/luke_surpris.png",   sourire: "assets/sprites/luke_sourire.png",   reflechi: "assets/sprites/luke_reflechi.png" }
+  },
+  ui: {
+    parchemin: "assets/ui/parchemin.png", cadre: "assets/ui/cadre_dialogue.png", piece: "assets/ui/piece_indice.png",
+    malleFermee: "assets/ui/malle_fermee.png", malleOuverte: "assets/ui/malle_ouverte.png", cadenas: "assets/ui/cadenas.png"
+  },
+  audio: { musique: "assets/audio/musique.mp3", clic: "assets/audio/clic.mp3", bravo: "assets/audio/bravo.mp3", erreur: "assets/audio/erreur.mp3", piece: "assets/audio/piece.mp3" }
+};
+const CHARACTERS = { layton: { nom: "Professeur Layton", court: "Layton", taille: 1 }, luke: { nom: "Luke", court: "Luke", taille: .78 } };
+
+/* =====================================================================
+   2. CONTENU : scènes. **mot** = mot-clé en gras.
+   sprites : [personnage, position (gauche|droite|centre), expression]
+   ===================================================================== */
+const L = (expr) => ["layton", "gauche", expr];
+const K = (expr) => ["luke", "droite", expr];
+const scene = (seq, decor, lieu, sprites, texte, prop) => ({ seq, decor, lieu, sprites, qui: "layton", texte, prop });
+const BUREAU = "Le bureau du Professeur", MARCHE = "Le vieux marché", MALLE = "La mystérieuse malle";
+
+const scenes = [
+  scene("prologue", "bureau", BUREAU, [L("sourire")], "Chers amis, permettez-moi de me présenter : **Hershel Layton**, professeur d'archéologie, et gentleman avant tout."),
+  scene("prologue", "marche", MARCHE, [L("neutre"), K("sourire")], "Hier soir, au détour d'un vieux marché, Luke a déniché une **petite malle de voyage** en cuir patiné."),
+  scene("prologue", "malle", MALLE, [K("surpris")], "Elle est fermée par un **cadenas à cinq mécanismes**, et surmontée d'une étiquette sans nom ni adresse.", "malleFermee"),
+  scene("prologue", "malle", MALLE, [L("reflechi")], "Une main inconnue y a écrit : « Ce que cette malle renferme vous attend quelque part dans le monde. »", "cadenas"),
+  scene("prologue", "malle", MALLE, [L("reflechi"), K("surpris")], "« Pour le trouver, il vous faudra une position exacte : une **latitude** et une **longitude**. »", "cadenas"),
+  scene("prologue", "bureau", BUREAU, [L("neutre"), K("surpris")], "Luke a bien tenté de forcer la serrure à coups de cuillère, sans succès..."),
+  scene("prologue", "bureau", BUREAU, [L("sourire"), K("sourire")], "Heureusement, des **petites plaques gravées** sont fixées sur la malle, chacune accompagnée d'un problème."),
+  scene("prologue", "bureau", BUREAU, [L("reflechi"), K("neutre")], "Je crois que chaque solution est **un morceau de cette position**. Voulez-vous bien m'aider à les trouver ?"),
+  scene("prologue", "bureau", BUREAU, [L("sourire"), K("sourire")], "Une énigme a toujours une solution, et vous êtes les mieux placés pour cela."),
+
+  scene("titre", "bureau", "Un cadeau de Noël", [L("sourire"), K("sourire")], "Entrez, entrez ! Une énigme vous attend."),
+  scene("carte", "carte", "Les plaques de la malle", [L("neutre"), K("sourire")], "Choisissez une plaque. Elles se déverrouillent **l'une après l'autre**."),
+  scene("carteFin", "malle", MALLE, [L("sourire"), K("surpris")], "Les quatre plaques sont résolues ! Il est temps d'**ouvrir la malle**."),
+  scene("enigme", "bureau", BUREAU, [L("reflechi"), K("neutre")], "Prenez votre temps. Le **mémo** et les **pièces-indices** sont à votre disposition."),
+  scene("finale", "malle", MALLE, [L("reflechi"), K("surpris")], "Assemblez les cinq pièces selon la notation des **cartographes**.", "malleFermee"),
+  scene("revelation", "revelation", "La malle est ouverte", [L("sourire"), K("surpris")], "**Splendide !** La serrure cède. Voyons ce qu'elle désigne...", "malleOuverte"),
+  scene("verso", "revelation", "Au dos de la carte", [L("sourire"), K("sourire")], "**Joyeux Noël** à vous deux !", "malleOuverte")
+];
+
+/* =====================================================================
+   3. CONTENU : énigmes (dans l'ordre de déverrouillage).
+   champs : une entrée par zone de réponse ; reponses = variantes acceptées.
+   pieces : ce que la solution ajoute au carnet.
+   ===================================================================== */
+const puzzles = [
+  { id: "e1", titre: "Le cadran des nombres",
+    texte: ["La première plaque porte une rangée de chiffres, gravés d'une main appliquée :",
+      "**3 – 6 – 11 – 18 – 27 – 38 – ?**",
+      "Luke affirme qu'il suffit de deviner le nombre suivant. Je crains, mon garçon, que la règle ne soit un peu plus subtile qu'une simple addition ! Observez bien l'écart entre chaque nombre et le suivant, puis observez comment cet écart lui-même évolue.",
+      "Le nombre manquant est le premier chiffre de notre mystérieuse position : la **latitude**, exprimée en **degrés**."],
+    champs: [{ label: "Nombre manquant", reponses: ["51"], clavier: "numeric" }],
+    indices: ["Calculez la différence entre chaque couple de nombres voisins.", "Ces différences forment elles-mêmes une suite : 3, 5, 7...", "Chaque nombre de la rangée est un carré parfait, augmenté de 2."],
+    pieces: ["51°"] },
+
+  { id: "e2", titre: "L'âge du père et du fils",
+    texte: ["La deuxième plaque est ornée d'une petite photographie sépia : un père et son fils, devant une malle toute pareille à celle-ci. Au dos, ces quelques lignes :",
+      "« Aujourd'hui, mon père a exactement **trois fois** mon âge. Dans **dix ans**, il n'aura plus que **deux fois** le mien. »",
+      "Quel âge a le père aujourd'hui ? Ce nombre nous donne la seconde partie de la latitude : les **minutes d'arc**. Attention, Luke : ne te contente pas de deviner, pose le problème !"],
+    champs: [{ label: "Âge du père", reponses: ["30", "30ans"], clavier: "numeric" }],
+    indices: ["Appelez l'âge du fils x. Celui du père vaut alors 3x.", "Dans dix ans : 3x + 10 pour le père, x + 10 pour le fils.", "Résolvez 3x + 10 = 2 × (x + 10)."],
+    pieces: ["30′"] },
+
+  { id: "e3", titre: "Les deux gardiens",
+    texte: ["La troisième plaque est gravée de deux petites devinettes. Elles nous donnent, d'une part, les degrés de notre **longitude**, d'autre part la **direction** qui lui correspond.",
+      "**Premier gardien :** « Seul, je ne vaux rien ; accolé à un autre nombre, je le rends dix fois plus grand. On me prend pour un vide, mais sans moi, aucun compte n'est bon. Qui suis-je ? » (Un chiffre.)",
+      "**Second gardien :** « Je suis formée de deux V qui se touchent. Retournez-moi la tête en bas, et je deviens ma voisine M. Dans les cartes internationales, je désigne la direction où le soleil se couche. Qui suis-je ? » (Une lettre.)",
+      "Notez ces deux réponses avec soin : l'une est un nombre, l'autre est une lettre."],
+    champs: [{ label: "Le chiffre", reponses: ["0", "zéro"], clavier: "numeric", max: 4 }, { label: "La lettre", reponses: ["w"], max: 1 }],
+    indices: ["Le premier gardien est le plus petit des chiffres entiers naturels.", "Les cartes internationales utilisent les points cardinaux en anglais.", "Le soleil se couche à l'ouest, qui s'écrit West."],
+    pieces: ["0°", "W"] },
+
+  { id: "e4", titre: "Le nombre de Luke",
+    texte: ["Pour la dernière plaque, Luke a voulu inventer lui-même une énigme... et il l'a, ma foi, plutôt bien réussie :",
+      "« Je pense à un nombre entier. Je le **multiplie par quatre**. Je **retire six**. Je **divise le tout par deux**. J'obtiens **onze**. Quel est mon nombre ? »",
+      "Ce nombre nous donne les minutes d'arc de notre longitude. Cette fois, mes chers amis, c'est un petit exercice de remontée à l'envers : partez du résultat et défaites chaque opération, dans l'ordre inverse."],
+    champs: [{ label: "Le nombre de Luke", reponses: ["7"], clavier: "numeric" }],
+    indices: ["Pour remonter, inversez chaque opération : multiplier devient diviser, retirer devient ajouter.", "Commencez par 11 et multipliez-le par 2.", "Ajoutez 6 au résultat, puis divisez par 4."],
+    pieces: ["7′"] },
+
+  { id: "finale", finale: true, titre: "L'ouverture de la malle",
+    texte: ["Splendide ! Vous détenez maintenant les **cinq pièces**. Il ne reste qu'à les assembler selon la notation des cartographes.",
+      "Notre première coordonnée est une latitude, à placer dans l'hémisphère nord. Voici le modèle :",
+      "**[✱✱]° [✱✱]′ N , [✱]° [✱]′ [lettre]**"],
+    champs: [{ label: "Les coordonnées", coordonnees: true, touches: ["°", "′", "N", "W", ","],
+      reponses: ["51°30'N 0°7'W", "51°30'N 0°07'W", "51°30'N 0°7'O", "51°30'N 0°07'O"] }],
+    indices: ["La latitude s'écrit en premier : degrés, puis minutes, puis N.", "La latitude vient des énigmes 1 et 2 ; la longitude des énigmes 3 et 4.", "Le carnet de réponses (menu 🎩) rassemble vos cinq pièces. Le signe ° suit les degrés, le signe ′ suit les minutes."],
+    pieces: [] }
+];
+
+const REVELATION = {
+  coords: "51°30′ N, 0°7′ W",
+  carte: "https://www.openstreetmap.org/?mlat=51.5&mlon=-0.1167#map=11/51.5/-0.1167",
+  invitation: "Saisissez ces deux valeurs dans une application de cartographie : la position que vous obtiendrez est celle que la malle désigne. Et si vous voulez en avoir le cœur net, retournez cette carte...",
+  verso: "Hahaha ! Vous avez ouvert la malle ! Elle contenait un voyage... Voici votre aller-retour en Eurostar vers la destination que vous venez de découvrir. Joyeux Noël !",
+  destination: "Londres"
+};
+
+/* =====================================================================
+   4. MOTEUR (rien à modifier ci-dessous pour changer le contenu)
+   ===================================================================== */
+const $ = (s, root = document) => root.querySelector(s);
+const KEY = "malle-sans-adresse-v2";
+const freshState = () => ({ started: false, view: ["story", 0], solved: {}, hints: {}, memos: {}, muted: false });
+let S = freshState();
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const rich = (t) => t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const normalize = (v, coords) => {
+  let s = v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "")
+    .replace(/[’‘′´`ʹ]/g, "'").replace(/[º˚]/g, "°");
+  return coords ? s.replace(/[,;.]/g, "") : s;
+};
+const unlocked = (i) => puzzles.slice(0, i).every((p) => S.solved[p.id]);
+const label = (p) => p.finale ? "Énigme finale" : "Énigme " + String(puzzles.indexOf(p) + 1).padStart(3, "0");
+
+/* ---------- Son (facultatif) ---------- */
+const sounds = {};
+function sound() {} // bruitages désactivés : musique seule
+/*v5*/
+function music() {
+  const a = sounds.musique || (sounds.musique = Object.assign(new Audio(ASSETS.audio.musique), { loop: true, volume: .18 }));
+  if (a.paused) a.play().catch(() => {});
+}
+
+/* ---------- Images et replis ---------- */
+function picture(sources, fallback, alt = "") {
+  const el = new Image(); let i = 0;
+  el.alt = alt;
+  el.onerror = () => { if (++i < sources.length) el.src = sources[i]; else if (fallback) el.replaceWith(fallback()); else el.remove(); };
+  el.src = sources[0];
+  return el;
+}
+const span = (cls, text) => Object.assign(document.createElement("span"), { className: cls, textContent: text });
+const icon = (key, emoji) => picture([ASSETS.ui[key]], () => span("ico", emoji));
+function iconHTML(node) { node.classList.add("ico"); return node; }
+function silhouette(who, expr) {
+  const d = document.createElement("div"), c = CHARACTERS[who];
+  d.className = "sil";
+  d.innerHTML = `<svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="#2c1e16" fill-opacity=".9" stroke="#c39a4e" stroke-width="1.5"><circle cx="50" cy="42" r="25"/><path d="M14 200V112q0-40 36-40t36 40v88z"/></g></svg><b>${c.court}</b><i>${{ surpris: "!", reflechi: "…", sourire: "♪" }[expr] || ""}</i>`;
+  return d;
+}
+function character(who, expr) {
+  const set = ASSETS.sprites[who];
+  return picture([...new Set([set[expr] || set.neutre, set.neutre])], () => silhouette(who, expr), CHARACTERS[who].nom);
+}
+function probeUI(key, cls, cssVar) {
+  const i = new Image();
+  i.onload = () => { document.body.classList.add(cls); document.body.style.setProperty(cssVar, `url("${ASSETS.ui[key]}")`); };
+  i.src = ASSETS.ui[key];
+}
+
+/* ---------- Machine à écrire réutilisable ---------- */
+function typewriter(el, text, done, speed = 22) {
+  el.textContent = "";
+  const parts = text.split("**").map((t, i) => ({ t, node: el.appendChild(document.createElement(i % 2 ? "strong" : "span")) }));
+  let p = 0, c = 0, timer = 0, finished = false;
+  const end = () => { if (finished) return; finished = true; clearInterval(timer); parts.forEach((x) => x.node.textContent = x.t); done && done(); };
+  timer = setInterval(() => {
+    while (p < parts.length && c >= parts[p].t.length) { p++; c = 0; }
+    if (p >= parts.length) return end();
+    parts[p].node.textContent += parts[p].t[c++];
+    el.scrollTop = el.scrollHeight;
+  }, speed);
+  return { skip: end, stop: () => { finished = true; clearInterval(timer); }, get finished() { return finished; } };
+}
+
+/* ---------- Scène (écran du haut) ---------- */
+let writer = null, currentDecor = "", advance = null;
+function setScene(sc) {
+  if (sc.decor !== currentDecor) {
+    currentDecor = sc.decor;
+    const layer = document.createElement("div");
+    layer.className = "layer bg-" + (sc.base || sc.decor);
+    layer.appendChild(picture([ASSETS.backgrounds[sc.decor], ...(sc.base ? [ASSETS.backgrounds[sc.base]] : [])]));
+    $("#decor").appendChild(layer);
+    setTimeout(() => { while (layer.previousSibling) layer.previousSibling.remove(); }, 700);
+  }
+  const box = $("#sprites"), keep = new Set();
+  sc.sprites.forEach(([who, pos, expr]) => {
+    const id = who + "-" + pos; keep.add(id);
+    let el = box.querySelector(`[data-id="${id}"]`);
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "sprite " + pos; el.dataset.id = id;
+      el.style.height = 56 * CHARACTERS[who].taille + "%";
+      box.appendChild(el);
+    }
+    if (el.dataset.expr !== expr) { el.dataset.expr = expr; el.replaceChildren(character(who, expr)); }
+  });
+  [...box.children].forEach((el) => keep.has(el.dataset.id) || el.remove());
+  const prop = $("#prop"); prop.replaceChildren();
+  if (sc.prop) {
+    const d = document.createElement("div"); d.className = "prop";
+    d.appendChild(icon(sc.prop, { malleFermee: "🧳", malleOuverte: "✨🧳✨", cadenas: "🔒" }[sc.prop] || "❔"));
+    prop.appendChild(d);
+  }
+  $("#place").textContent = sc.lieu;
+  $("#speaker").textContent = CHARACTERS[sc.qui].nom;
+  writer && writer.stop();
+  $("#next").style.visibility = "hidden";
+  writer = typewriter($("#line"), sc.texte, () => { $("#next").style.visibility = advance ? "visible" : "hidden"; });
+}
+const sceneOf = (seq) => scenes.find((s) => s.seq === seq);
+
+/* ---------- Écrans ---------- */
+function view(cls, html) {
+  const old = $("#view"), v = document.createElement("div");
+  v.id = "view"; v.className = cls; v.innerHTML = html;
+  old.replaceWith(v);
+  return v;
+}
+const on = (root, sel, fn) => root.querySelectorAll(sel).forEach((el) => el.addEventListener("click", () => { sound("clic"); fn(el); }));
+
+const screens = {
+  title() {
+    setScene({ ...sceneOf("titre"), decor: "titre", base: "bureau" });
+    const v = view("leather title", `<div class="center">
+      <h1>La Malle<br>sans Adresse</h1>
+      <p class="sub">Une énigme de Noël</p>
+      <button class="btn wide" data-a="go" ${S.started ? "" : "disabled"}>Continuer</button>
+      <button class="btn wide main" data-a="new">Nouvelle partie</button></div>`);
+    on(v, '[data-a="go"]', () => showScreen(...S.view));
+    on(v, '[data-a="new"]', () => S.started ? confirmReset() : newGame());
+  },
+
+  story(i = 0) {
+    const list = scenes.filter((s) => s.seq === "prologue");
+    i = Math.min(i, list.length - 1);
+    const go = () => i + 1 < list.length ? showScreen("story", i + 1) : showScreen("map");
+    advance = () => writer.finished ? go() : writer.skip();
+    setScene(list[i]);
+    const v = view("leather", `<div class="center">
+      <p class="sub">Prologue</p><h2 style="color:var(--brass2)">La malle du marché</h2>
+      <p style="font:400 1.2em 'Poiret One',sans-serif">${i + 1} / ${list.length}</p>
+      <button class="btn wide main" data-a="next">${i + 1 < list.length ? "Suivant ▶" : "Voir les plaques ▶"}</button>
+      <div class="row">${i ? '<button class="btn" data-a="prev">◀ Précédent</button>' : ""}<button class="btn" data-a="skip">Passer</button></div></div>`);
+    on(v, '[data-a="next"]', () => advance());
+    on(v, '[data-a="prev"]', () => showScreen("story", i - 1));
+    on(v, '[data-a="skip"]', () => showScreen("map"));
+  },
+
+  map() {
+    const fin = puzzles.every((p) => p.finale || S.solved[p.id]);
+    setScene(sceneOf(fin ? "carteFin" : "carte"));
+    const v = view("leather", `<div class="head" style="border-color:var(--brass)"><h2 style="color:var(--brass2)">La carte des plaques</h2></div>
+      <div class="plates">${puzzles.map((p, i) => {
+        const open = unlocked(i), done = S.solved[p.id];
+        return `<button class="plate ${p.finale ? "trunk" : ""}" data-i="${i}" ${open ? "" : "disabled"}>
+          <span class="n">${p.finale ? "La malle" : "Plaque n°" + (i + 1)}</span>
+          <small>${!open ? "🔒 Verrouillée" : done ? "✔ " + (p.pieces.join("  ") || "Ouverte") : p.titre}</small></button>`;
+      }).join("")}</div>`);
+    on(v, ".plate", (el) => { const p = puzzles[el.dataset.i]; showScreen(p.finale && S.solved[p.id] ? "reveal" : "puzzle", p.id); });
+  },
+
+  puzzle(id) {
+    const i = puzzles.findIndex((p) => p.id === id), p = puzzles[i];
+    if (!p || !unlocked(i)) return showScreen("map");
+    const done = S.solved[p.id];
+    const sc = sceneOf(p.finale ? "finale" : "enigme");
+    setScene({ ...sc, decor: p.id, base: sc.decor });
+    const keys = p.champs.flatMap((c) => c.touches || []);
+    const v = view("paper", `
+      <div class="head"><div class="meta"><span class="num">${label(p)}</span></div><div class="ptitle">${p.titre}</div></div>
+      <div class="text">${p.texte.map((t) => `<p>${rich(t)}</p>`).join("")}</div>
+      <form class="answer" autocomplete="off">${p.champs.map((c, n) => `<label>${c.label}
+        <input name="f${n}" inputmode="${c.clavier || "text"}" ${c.max ? `maxlength="${c.max}"` : ""} autocapitalize="characters" autocorrect="off" spellcheck="false"
+        ${done ? `value="${c.reponses[0].toUpperCase()}" readonly` : ""}></label>`).join("")}<button hidden></button></form>
+      ${keys.length && !done ? `<div class="row keys">${keys.map((k) => `<button type="button" class="btn" data-k="${k}">${k}</button>`).join("")}</div>` : ""}
+      <div class="row actions">
+        <button class="btn" data-a="hint">Indice</button><button class="btn" data-a="memo">Mémo</button>
+        <button class="btn main" data-a="ok" ${done ? "disabled" : ""}>Valider</button><button class="btn" data-a="quit">Quitter</button></div>`);
+    let last = $("input", v);
+    v.querySelectorAll("input").forEach((el) => el.addEventListener("focus", () => last = el));
+    v.querySelectorAll("[data-k]").forEach((b) => {
+      b.addEventListener("pointerdown", (e) => e.preventDefault()); // garde le clavier ouvert
+      b.addEventListener("click", () => {
+        const at = last.selectionStart ?? last.value.length;
+        last.setRangeText(b.dataset.k, at, last.selectionEnd ?? at, "end");
+      });
+    });
+    const submit = () => {
+      if (done) return;
+      const inputs = [...v.querySelectorAll("input")];
+      if (inputs.some((el) => !el.value.trim())) return inputs.find((el) => !el.value.trim()).focus();
+      const good = p.champs.every((c, n) => c.reponses.some((r) => normalize(r, c.coordonnees) === normalize(inputs[n].value, c.coordonnees)));
+      document.activeElement.blur();
+      if (good) {
+        S.solved[p.id] = true; save(); sound("bravo");
+        modal(`<div class="burst">✨🎩✨</div><h2>Bravo !</h2>
+          <p>${p.finale ? "La serrure vient de céder..." : "Résolu ! Nouvelle pièce dans votre carnet : <strong>" + p.pieces.join(" et ") + "</strong>"}</p>
+          <button class="btn main wide" data-a="next">Continuer</button>`, "good", true);
+        on($("#box"), '[data-a="next"]', () => { closeModal(); showScreen(p.finale ? "reveal" : "map"); });
+      } else {
+        sound("erreur");
+        modal(`<h2>Hmm… Ce n'est pas tout à fait ça</h2><p>Une énigme a toujours une solution. Reprenons calmement.</p>
+          <button class="btn main wide" data-a="retry">Réessayer</button>`, "bad");
+        on($("#box"), '[data-a="retry"]', () => { closeModal(); showScreen("puzzle", p.id); });
+      }
+    };
+    $("form", v).addEventListener("submit", (e) => { e.preventDefault(); submit(); });
+    on(v, '[data-a="ok"]', submit);
+    on(v, '[data-a="hint"]', () => hints(p));
+    on(v, '[data-a="memo"]', () => memo(p));
+    on(v, '[data-a="quit"]', () => showScreen("map"));
+  },
+
+  reveal() {
+    if (!puzzles.every((p) => S.solved[p.id])) return showScreen("map");
+    setScene(sceneOf("revelation"));
+    const v = view("paper", `<div class="center"><div class="postcard">
+      <p class="sub">La position que la malle désigne</p><p class="coords">${REVELATION.coords}</p>
+      <p>${REVELATION.invitation}</p><p><a href="${REVELATION.carte}" target="_blank" rel="noopener">🗺️ Ouvrir la carte</a></p></div>
+      <button class="btn main wide" data-a="flip">Retourner la carte ↻</button></div>`);
+    on(v, '[data-a="flip"]', () => showScreen("verso"));
+  },
+
+  verso() {
+    if (!puzzles.every((p) => S.solved[p.id])) return showScreen("map");
+    setScene({ ...sceneOf("verso"), decor: "verso", base: "revelation", prop: null }); sound("bravo");
+    const v = view("paper", `<div class="center"><div class="postcard">
+      <p>${REVELATION.verso}</p><p class="stamp">${REVELATION.destination}</p></div>
+      <div class="row"><button class="btn" data-a="back">↻ Recto</button><button class="btn" data-a="map">Les plaques</button></div></div>`);
+    on(v, '[data-a="back"]', () => showScreen("reveal"));
+    on(v, '[data-a="map"]', () => showScreen("map"));
+  }
+};
+
+function showScreen(name, arg) {
+  closeModal(); advance = null;
+  if (name !== "title") { S.started = true; S.view = arg === undefined ? [name] : [name, arg]; save(); }
+  $("#menuBtn").hidden = name === "title";
+  screens[name](arg);
+}
+
+/* ---------- Fenêtres : menu, carnet, indices, mémo ---------- */
+function modal(html, cls = "", locked = false) {
+  const b = $("#box");
+  b.className = cls; b.innerHTML = html;
+  b.style.animation = "none"; b.offsetWidth; b.style.animation = "";
+  $("#modal").dataset.locked = locked ? "1" : "";
+  $("#modal").hidden = false;
+  const first = b.querySelector("button"); first && first.focus({ preventScroll: true });
+}
+function closeModal() { $("#modal").hidden = true; $("#box").innerHTML = ""; }
+const closeBtn = '<button class="btn" data-a="close">Fermer</button>';
+
+function menu() {
+  modal(`<div style="font-size:40px">🎩</div><h2>Menu</h2>
+    <button class="btn wide" data-a="map">Carte des plaques</button>
+    <button class="btn wide" data-a="book">Carnet de réponses</button>
+    <button class="btn wide" data-a="coins">Pièces-indices</button>
+    <button class="btn wide" data-a="title">Écran titre</button>
+    <button class="btn wide main" data-a="reset">Recommencer</button>
+    <button class="btn" data-a="close">Reprendre</button>`, "leather");
+  const b = $("#box");
+  on(b, '[data-a="map"]', () => showScreen("map"));
+  on(b, '[data-a="book"]', notebook);
+  on(b, '[data-a="coins"]', coinList);
+  on(b, '[data-a="title"]', () => { closeModal(); advance = null; $("#menuBtn").hidden = true; screens.title(); });
+  on(b, '[data-a="reset"]', confirmReset);
+  on(b, '[data-a="close"]', closeModal);
+}
+function notebook() {
+  modal(`<h2>Carnet de réponses</h2>${puzzles.filter((p) => !p.finale).map((p) => `<div class="card"><span class="num">${label(p)}</span><br><span class="sub">${p.titre}</span> : <strong>${S.solved[p.id] ? p.pieces.join(" et ") : "? ? ?"}</strong></div>`).join("")}${closeBtn}`, "leather");
+  on($("#box"), '[data-a="close"]', closeModal);
+}
+function coinList() {
+  const seen = puzzles.filter((p) => S.hints[p.id]);
+  modal(`<h2>Pièces-indices</h2>${seen.length ? seen.map((p) => `<div class="card"><span class="num">${label(p)}</span>${p.indices.slice(0, S.hints[p.id]).map((h, n) => `<p><strong>Indice ${n + 1} :</strong> ${h}</p>`).join("")}</div>`).join("") : "<p>Aucune pièce-indice utilisée pour le moment.</p>"}${closeBtn}`, "leather");
+  on($("#box"), '[data-a="close"]', closeModal);
+}
+function hints(p, fresh = -1) {
+  const n = S.hints[p.id] || 0;
+  modal(`<h2>Pièces-indices</h2><div class="row">${p.indices.map((_, k) => `<span class="coin ${k < n ? "" : "off"} ${k === fresh ? "flip" : ""}"></span>`).join("")}</div>
+    ${p.indices.slice(0, n).map((h, k) => `<div class="card"><strong>Indice ${k + 1} :</strong> ${h}</div>`).join("") || "<p>Utilisez une pièce pour révéler le premier indice.</p>"}
+    <div class="row">${n < p.indices.length ? `<button class="btn main" data-a="use">Utiliser une pièce</button>` : ""}${closeBtn}</div>`);
+  $("#box").querySelectorAll(".coin").forEach((c) => c.appendChild(iconHTML(icon("piece", "🪙"))));
+  on($("#box"), '[data-a="use"]', () => { S.hints[p.id] = n + 1; save(); sound("piece"); hints(p, n); });
+  on($("#box"), '[data-a="close"]', closeModal);
+}
+function memo(p) {
+  const m = S.memos[p.id] || (S.memos[p.id] = { txt: "", img: "" });
+  modal(`<h2>Mémo</h2><div class="row"><button class="btn" data-a="draw">✏️ Griffonner</button><button class="btn" data-a="type">⌨️ Écrire</button></div>
+    <canvas class="pad" width="600" height="400"></canvas><textarea class="pad" hidden placeholder="Vos notes..."></textarea>
+    <div class="row"><button class="btn" data-a="clear">Effacer</button>${closeBtn}</div>`);
+  const b = $("#box"), cv = $("canvas", b), tx = $("textarea", b), g = cv.getContext("2d");
+  tx.value = m.txt;
+  if (m.img) { const i = new Image(); i.onload = () => g.drawImage(i, 0, 0); i.src = m.img; }
+  g.lineWidth = 3; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#2C1E16";
+  let drawing = false;
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - 2) * cv.width / (r.width - 4), (e.clientY - r.top - 2) * cv.height / (r.height - 4)]; };
+  cv.onpointerdown = (e) => { drawing = true; cv.setPointerCapture(e.pointerId); g.beginPath(); const [x, y] = pos(e); g.moveTo(x, y); g.lineTo(x + .1, y); g.stroke(); };
+  cv.onpointermove = (e) => { if (drawing) { g.lineTo(...pos(e)); g.stroke(); } };
+  cv.onpointerup = cv.onpointercancel = () => { if (drawing) { drawing = false; m.img = cv.toDataURL(); save(); } };
+  tx.oninput = () => { m.txt = tx.value; save(); };
+  const mode = (text) => { tx.hidden = !text; cv.style.display = text ? "none" : ""; };
+  on(b, '[data-a="draw"]', () => mode(false));
+  on(b, '[data-a="type"]', () => { mode(true); tx.focus(); });
+  on(b, '[data-a="clear"]', () => { if (tx.hidden) { g.clearRect(0, 0, cv.width, cv.height); m.img = ""; } else tx.value = m.txt = ""; save(); });
+  on(b, '[data-a="close"]', closeModal);
+}
+function newGame() { S = Object.assign(freshState(), { muted: S.muted }); save(); showScreen("story", 0); }
+function confirmReset() {
+  modal(`<h2>Recommencer ?</h2><p>La progression, les indices et les mémos seront effacés.</p>
+    <div class="row"><button class="btn" data-a="close">Annuler</button><button class="btn main" data-a="yes">Oui, recommencer</button></div>`);
+  on($("#box"), '[data-a="close"]', closeModal);
+  on($("#box"), '[data-a="yes"]', newGame);
+}
+
+/*ATELIER*/(function(){const E={"ASSETS":{"backgrounds":{"bureau":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/bureau.png","marche":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/vieux%20march%C3%A9.png","malle":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/fond_malle.png","carte":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/fond_2.png","revelation":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/fond_4.png","titre":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/%C3%A9cran_titre_2.png","e1":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/%C3%A9nigme_1.png","e2":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/%C3%A9nigme_2.png","e3":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/%C3%A9nigme_3_2.png","e4":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/%C3%A9nigme_4.png","finale":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/fond_4.png","verso":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/fond_londres_4.png"},"sprites":{"layton":{"neutre":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/layton_neutre.png","surpris":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/layton_surpris.png","sourire":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/layton_sourire.png","reflechi":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/layton_r%C3%A9flexion.png"},"luke":{"neutre":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/luke_neutre.png","surpris":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/luke_supris.png","sourire":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/luke_sourire.png","reflechi":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/luke_r%C3%A9flexion.png"}},"ui":{"parchemin":"","cadre":"","piece":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/pi%C3%A8ce-indice.png","malleFermee":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/malle_ferm%C3%A9e.png","malleOuverte":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/malle_ouverte.png","cadenas":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/cadenas_2.png"},"audio":{"musique":"","clic":"assets/audio/clic.mp3","bravo":"assets/audio/bravo.mp3","erreur":"assets/audio/erreur.mp3","piece":"assets/audio/piece.mp3"}},"CHARACTERS":{"layton":{"nom":"Professeur Layton","court":"Layton","taille":1},"luke":{"nom":"Luke","court":"Luke","taille":0.78}},"scenes":[{"seq":"prologue","decor":"bureau","lieu":"Le bureau du Professeur","sprites":[["layton","gauche","sourire"]],"qui":"layton","texte":"Chers amis, permettez-moi de me présenter: **Hershel Layton**, professeur d'archéologie, et gentleman avant tout."},{"seq":"prologue","decor":"marche","lieu":"Le vieux marché","sprites":[["layton","gauche","neutre"],["luke","droite","sourire"]],"qui":"layton","texte":"Hier soir, au détour d'un vieux marché, Luke a déniché une **petite malle de voyage** en cuir patiné."},{"seq":"prologue","decor":"malle","lieu":"La mystérieuse malle","sprites":[["luke","droite","surpris"]],"qui":"layton","texte":"Elle est fermée par un **cadenas à cinq mécanismes**, et surmontée d'une étiquette sans nom ni adresse.","prop":"malleFermee"},{"seq":"prologue","decor":"malle","lieu":"La mystérieuse malle","sprites":[["layton","gauche","reflechi"]],"qui":"layton","texte":"Une main inconnue y a écrit: «Ce que cette malle renferme vous attend quelque part dans le monde.»","prop":"cadenas"},{"seq":"prologue","decor":"malle","lieu":"La mystérieuse malle","sprites":[["layton","gauche","reflechi"],["luke","droite","surpris"]],"qui":"layton","texte":"«Pour le trouver, il vous faudra une position exacte: une **latitude** et une **longitude**.»","prop":"cadenas"},{"seq":"prologue","decor":"bureau","lieu":"Le bureau du Professeur","sprites":[["layton","gauche","neutre"],["luke","droite","surpris"]],"qui":"layton","texte":"Luke a bien tenté de forcer la serrure à coups de cuillère, sans succès..."},{"seq":"prologue","decor":"bureau","lieu":"Le bureau du Professeur","sprites":[["layton","gauche","sourire"],["luke","droite","sourire"]],"qui":"layton","texte":"Heureusement, des **petites plaques gravées** sont fixées sur la malle, chacune accompagnée d'un problème."},{"seq":"prologue","decor":"bureau","lieu":"Le bureau du Professeur","sprites":[["layton","gauche","reflechi"],["luke","droite","neutre"]],"qui":"layton","texte":"Je crois que chaque solution est **un morceau de cette position**. Voulez-vous bien m'aider à les trouver?"},{"seq":"prologue","decor":"bureau","lieu":"Le bureau du Professeur","sprites":[["layton","gauche","sourire"],["luke","droite","sourire"]],"qui":"layton","texte":"Une énigme a toujours une solution, et vous êtes les mieux placés pour cela."},{"seq":"titre","decor":"bureau","lieu":"Un cadeau de Noël","sprites":[["layton","gauche","sourire"],["luke","droite","sourire"]],"qui":"layton","texte":"Entrez, entrez ! Une énigme vous attend."},{"seq":"carte","decor":"carte","lieu":"Les plaques de la malle","sprites":[["layton","gauche","neutre"],["luke","droite","sourire"]],"qui":"layton","texte":"Choisissez une plaque. Elles se déverrouillent **l'une après l'autre**."},{"seq":"carteFin","decor":"malle","lieu":"La mystérieuse malle","sprites":[["layton","gauche","sourire"],["luke","droite","surpris"]],"qui":"layton","texte":"Les quatre plaques sont résolues! Il est temps d'**ouvrir la malle**."},{"seq":"enigme","decor":"bureau","lieu":"Énigme","sprites":[["layton","gauche","reflechi"],["luke","droite","neutre"]],"qui":"layton","texte":"Prenez votre temps. Le **mémo** et les **pièces-indices** sont à votre disposition."},{"seq":"finale","decor":"malle","lieu":"La mystérieuse malle","sprites":[["layton","gauche","reflechi"],["luke","droite","surpris"]],"qui":"layton","texte":"Assemblez les cinq pièces selon la notation des **cartographes**.","prop":"malleFermee"},{"seq":"revelation","decor":"revelation","lieu":"La malle est ouverte","sprites":[["layton","gauche","sourire"],["luke","droite","surpris"]],"qui":"layton","texte":"**Splendide!** La serrure cède. Voyons ce qu'elle désigne...","prop":"malleOuverte"},{"seq":"verso","decor":"revelation","lieu":"Au dos de la carte","sprites":[["layton","gauche","sourire"],["luke","droite","sourire"]],"qui":"layton","texte":"**Joyeux Noël** à vous deux!","prop":"malleOuverte"}],"puzzles":[{"id":"e1","titre":"Le cadran des nombres","texte":["La première plaque porte une rangée de chiffres, gravés d'une main appliquée:","**3–6–11–18–27–38–?**","Luke affirme qu'il suffit de deviner le nombre suivant. Je crains, mon garçon, que la règle ne soit un peu plus subtile qu'une simple addition! Observez bien l'écart entre chaque nombre et le suivant, puis observez comment cet écart lui-même évolue.","Le nombre manquant est le premier chiffre de notre mystérieuse position: la **latitude**, exprimée en **degrés**."],"champs":[{"label":"Nombre manquant","reponses":["51"],"clavier":"numeric"}],"indices":["Calculez la différence entre chaque couple de nombres voisins.","Ces différences forment elles-mêmes une suite: 3, 5, 7...","Chaque nombre de la rangée est un carré parfait, augmenté de 2."],"pieces":["51°"]},{"id":"e2","titre":"L'âge du père et du fils","texte":["La deuxième plaque est ornée d'une petite photographie sépia: un père et son fils, devant une malle toute pareille à celle-ci. Au dos, ces quelques lignes:","«Aujourd'hui, mon père a exactement **trois fois** mon âge. Dans **dix ans**, il n'aura plus que **deux fois** le mien.»","Quel âge a le père aujourd'hui? Ce nombre nous donne la seconde partie de la latitude: les **minutes d'arc**. Attention, Luke: ne te contente pas de deviner, pose le problème!"],"champs":[{"label":"Âge du père","reponses":["30","30 ans"],"clavier":"numeric"}],"indices":["Appelez l'âge du fils x. Celui du père vaut alors 3x.","Dans dix ans: 3x+10 pour le père, x+10 pour le fils.","Résolvez 3x+10=2×(x+10)."],"pieces":["30′"]},{"id":"e3","titre":"Les deux gardiens","texte":["La troisième plaque est gravée de deux petites devinettes. Elles nous donnent, d'une part, les degrés de notre **longitude**, d'autre part la **direction** qui lui correspond.","**Premier gardien:** «Seul, je ne vaux rien ; accolé à un autre nombre, je le rends dix fois plus grand. On me prend pour un vide, mais sans moi, aucun compte n'est bon. Qui suis-je?» (un chiffre.)","**Second gardien:** «Je suis formée de deux V qui se touchent. Retournez-moi la tête en bas, et je deviens ma voisine M. Dans les cartes internationales, je désigne la direction où le soleil se couche. Qui suis-je?» (une lettre.)","Notez ces deux réponses avec soin: l'une est un nombre, l'autre est une lettre."],"champs":[{"label":"Le chiffre","reponses":["0","zéro"],"clavier":"numeric","max":4},{"label":"La lettre","reponses":["w"],"max":1}],"indices":["Le premier gardien est le plus petit des chiffres entiers naturels.","Les cartes internationales utilisent les points cardinaux en anglais.","Le soleil se couche à l'ouest, qui s'écrit West."],"pieces":["0°","W"]},{"id":"e4","titre":"Le nombre de Luke","texte":["Pour la dernière plaque, Luke a voulu inventer lui-même une énigme... et il l'a, ma foi, plutôt bien réussie:","«Je pense à un nombre entier. Je le **multiplie par quatre**. Je **retire six**. Je **divise le tout par deux**. J'obtiens **onze**. Quel est mon nombre?»","Ce nombre nous donne les minutes d'arc de notre longitude. Cette fois, mes chers amis, c'est un petit exercice de remontée à l'envers: partez du résultat et défaites chaque opération, dans l'ordre inverse."],"champs":[{"label":"Le nombre de Luke","reponses":["7"],"clavier":"numeric"}],"indices":["Pour remonter, inversez chaque opération: multiplier devient diviser, retirer devient ajouter.","Commencez par 11 et multipliez-le par 2.","Ajoutez 6 au résultat, puis divisez par 4."],"pieces":["7′"]},{"id":"finale","finale":true,"titre":"L'ouverture de la malle","texte":["Splendide! Vous détenez maintenant les **cinq pièces**. Il ne reste qu'à les assembler selon la notation des cartographes.","Notre première coordonnée est une latitude, à placer dans l'hémisphère nord. Voici le modèle:","**[✱✱]°[✱✱]′N, [✱]°[✱]′[lettre]**"],"champs":[{"label":"Les coordonnées","coordonnees":true,"touches":["°","′","N","W",","],"reponses":["51°30'N 0°7'W","51°30'N 0°07'W","51°30'N 0°7'O","51°30'N 0°07'O"]}],"indices":["La latitude s'écrit en premier: degrés, puis minutes, puis N.","La latitude vient des énigmes 1 et 2 ; la longitude des énigmes 3 et 4.","Le carnet de réponses (menu) rassemble vos cinq pièces. Le signe «°» suit les degrés, le signe «′» suit les minutes."],"pieces":[]}],"REVELATION":{"coords":"51°30′ N, 0°7′ W","carte":"https://www.google.fr/maps/place/Londres,+Royaume-Uni/@51.5287398,-0.2664034,43653m/data=!3m2!1e3!4b1!4m6!3m5!1s0x47d8a00baf21de75:0x52963a5addd52a99!8m2!3d51.5072178!4d-0.1275862!16zL20vMDRqcGw?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D","invitation":"Saisissez ces deux valeurs dans une application de cartographie: la position que vous obtiendrez est celle que la malle désigne. Et si vous voulez en avoir le cœur net, retournez cette carte...","verso":"Hahaha! Vous avez ouvert la malle! Elle contenait un voyage... Voici votre aller-retour en Eurostar vers la destination que vous venez de découvrir. Joyeux Noël!","destination":"Londres"},"ICONS":{"🎩":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/chapeau.png","🔊":"data:image/webp;base64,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","🔇":"data:image/webp;base64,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","🧳":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/petite%20malle.png","🔒":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/petit%20cadenas.png","✨":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/%C3%A9tincelles.png","🪙":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/petite%20pi%C3%A8ce.png","🗺️":"https://raw.githubusercontent.com/lucasbessonnat/la-malle-sans-adresse/main/assets/carte.png","✔":"","✦":"","▼":"","▶":"","◀":"","↻":""},"TEXTS":{"La Malle":"La Malle","sans Adresse":"sans adresse","Une énigme de Noël":"Une énigme de Noël","La malle du marché":"La malle du marché","La carte des plaques":"La carte des plaques","Prologue":"Prologue"},"title":"La Malle sans adresse"};/*DATA*/(function patch(E){
+  for(const k in E.ASSETS)Object.assign(ASSETS[k],E.ASSETS[k]);
+  for(const k in E.CHARACTERS)Object.assign(CHARACTERS[k],E.CHARACTERS[k]);
+  scenes.splice(0,scenes.length,...E.scenes);puzzles.splice(0,puzzles.length,...E.puzzles);Object.assign(REVELATION,E.REVELATION);
+  document.title=E.title;
+  const icons=Object.entries(E.ICONS).filter(x=>x[1]);
+  if(icons.length&&icons.some(x=>x[0]==="🎩"))document.querySelector("link[rel=icon]").href=E.ICONS["🎩"];
+  const css=document.createElement("style");css.textContent="img.emo{width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle}.round{padding:0;overflow:hidden}.round img.emo{width:84%;height:84%;display:block;margin:auto;object-fit:contain}.sprite>*{filter:drop-shadow(0 0 9px rgba(20,8,2,.55)) drop-shadow(5px 6px 5px rgba(0,0,0,.35))}";css.textContent+=".round{position:relative}.round img.emo{position:absolute;left:8%;top:8%;width:84%;height:84%;margin:0}"+".prop>*{filter:drop-shadow(0 0 12px rgba(20,8,2,.65)) drop-shadow(5px 7px 6px rgba(0,0,0,.4))}"+"#view.title .center{flex:0 0 auto;width:auto;max-width:92%;padding:1em 1.8em;border:3px solid var(--brass2);border-radius:14px;background:rgba(58,30,16,.86);box-shadow:0 8px 26px #000a}"+"body:has(#view.title) #place{display:none}";document.head.append(css);
+  const fix=n=>{
+    if(n.nodeType===1){if(!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName))[...n.childNodes].forEach(fix);return}
+    if(n.nodeType!==3)return;
+    const t=n.nodeValue.trim();
+    if(Object.hasOwn(E.TEXTS,t)&&E.TEXTS[t]!==t){n.nodeValue=E.TEXTS[t];return}
+    for(const[k,src]of icons){const i=n.nodeValue.indexOf(k);if(i<0)continue;
+      const rest=n.splitText(i);rest.nodeValue=rest.nodeValue.slice(k.length);
+      const img=new Image();img.src=src;img.alt=k;img.className="emo";n.parentNode.insertBefore(img,rest);fix(n);fix(rest);return}
+  };
+  fix(document.body);
+  new MutationObserver(l=>l.forEach(m=>m.type==="childList"?m.addedNodes.forEach(fix):fix(m.target))).observe(document.body,{childList:true,subtree:true,characterData:true});
+})(E)})();/*FIN-ATELIER*//* ---------- Démarrage ---------- */
+$("#dialog").addEventListener("click", () => advance ? advance() : writer.skip());
+$("#menuBtn").addEventListener("click", () => { sound("clic"); menu(); });
+$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" && !e.currentTarget.dataset.locked) closeModal(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("#modal").dataset.locked) closeModal();
+  else if ((e.key === "Enter" || e.key === " ") && advance && $("#modal").hidden && !e.target.closest("button,input,textarea")) { e.preventDefault(); advance(); }
+});
+document.addEventListener("pointerdown", music);
+probeUI("parchemin", "has-parch", "--parchImg");
+probeUI("cadre", "has-cadre", "--cadre");
+$("#menuBtn").hidden = true;
+screens.title();
+</script>
+</body>
+</html>
