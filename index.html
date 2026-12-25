@@ -167,12 +167,19 @@ textarea.pad{font:600 16px/22px Nunito,sans-serif;padding:0 6px;resize:none}
 .round{padding:0;overflow:hidden}.round img.emo{width:84%;height:84%;display:block;margin:auto;object-fit:contain}.sprite>*{filter:drop-shadow(0 0 9px rgba(20,8,2,.55)) drop-shadow(5px 6px 5px rgba(0,0,0,.35))}
 .round{position:relative}.round img.emo{position:absolute;left:8%;top:8%;width:84%;height:84%;margin:0}
 .prop>*{filter:drop-shadow(0 0 12px rgba(20,8,2,.65)) drop-shadow(5px 7px 6px rgba(0,0,0,.4))}
-#view.leather.title{justify-content:center;background:radial-gradient(circle,rgba(20,8,2,.45),rgba(20,8,2,.15) 75%);text-shadow:0 2px 8px #000}
+#view.leather.title{justify-content:center;text-shadow:0 2px 8px #000}
 body:has(#view.title) :is(#dialog,#sprites,#prop){visibility:hidden}
 #chargement{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;
   background:#1d120b;color:#f0d491;font:700 18px Georgia,serif;transition:opacity .45s}
 #chargement.fini{opacity:0;pointer-events:none}
 #jauge{width:min(260px,70vw);height:10px;accent-color:#c39a4e}
+.menu-tete{width:100%;display:grid;grid-template-columns:40px 1fr 40px;align-items:center}
+.menu-tete h2{grid-column:2}
+.croix{width:40px;height:40px;border-radius:50%;border:2px solid var(--brass2);background:var(--leather2);color:var(--brass2);font-size:18px}
+.menu-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,280px)}
+.menu-duo .btn{padding:.55em .3em;line-height:1.2}
+.menu-fin{width:min(100%,280px);border-top:2px solid #c39a4e66;padding-top:10px;margin-top:4px}
+#box .menu-fin button{background:none;border:0;color:var(--brass2);text-decoration:underline;font-size:.9em;padding:.5em 1em;opacity:.85}
 </style>
 </head>
 <body>
@@ -341,7 +348,60 @@ const label = (p) => p.finale ? "Énigme finale" : "Énigme " + String(puzzles.i
 
 /* ---------- Son (facultatif) ---------- */
 const sounds = {};
-function sound() {} // bruitages désactivés : musique seule
+// Bruitages fabriqués par le navigateur (Web Audio) : aucun fichier.
+let ctx = null;
+// note(fréquence, départ, durée, volume, forme, fréquence d'arrivée)
+function note(f, t, d, v, forme = "sine", fin = f) {
+  const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + .01 + t;
+  o.type = forme;
+  o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(fin, t0 + d);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .008);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + d + .02);
+}
+// Souffle filtré : papier, carte, roulement.
+function souffle(t, d, v, f, fin = f) {
+  const n = Math.ceil(ctx.sampleRate * d), buf = ctx.createBuffer(1, n, ctx.sampleRate), data = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(), filtre = ctx.createBiquadFilter(), g = ctx.createGain(), t0 = ctx.currentTime + .01 + t;
+  src.buffer = buf; filtre.type = "bandpass"; filtre.Q.value = .9;
+  filtre.frequency.setValueAtTime(f, t0); filtre.frequency.exponentialRampToValueAtTime(fin, t0 + d);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + d * .3);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+  src.connect(filtre).connect(g).connect(ctx.destination); src.start(t0);
+}
+const BRUITS = {
+  enigme: () => [440, 523, 831].forEach((f, i) => note(f, .08 + i * .16, i < 2 ? .22 : .7, .12, "triangle")),
+  suspense: () => { for (let i = 0; i < 11; i++) souffle(i * .05, .06, .06 + i * .016, 220); },
+  voix: () => note(170 + Math.random() * 35, 0, .045, .045, "triangle"),
+  papier: () => { souffle(0, .12, .12, 2500, 4000); souffle(.09, .16, .09, 4500, 2000); },
+  cadenas: () => { note(900, .12, .04, .12, "square", 300); note(300, .2, .08, .18, "square", 120); note(1760, .28, .3, .07); },
+  carte: () => souffle(0, .28, .2, 600, 3500),
+  grelots: () => { for (let i = 0; i < 12; i++) [2637, 3322, 4186].forEach((f) => note(f * (1 + Math.random() * .02), i * .13 + Math.random() * .02, .12, .025)); },
+  clic: () => note(520, 0, .06, .16, "triangle", 180),
+  bravo: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * .1, i < 3 ? .25 : .6, .15, "triangle")),
+  erreur: () => { note(247, 0, .2, .16, "triangle"); note(185, .18, .38, .16, "triangle"); },
+  piece: () => { note(1319, 0, .12, .1); note(1976, .08, .5, .12); note(3951, .08, .25, .03); },
+  ouverture: () => {
+    note(160, 0, .07, .25, "square", 70); note(220, .16, .09, .22, "square", 90);
+    [1047, 1319, 1568, 2093, 2637, 3136].forEach((f, i) => note(f, .35 + i * .09, .6, .08));
+  }
+};
+function sound(nom) {
+  if (!ctx || S.muted || !BRUITS[nom]) return;
+  try {
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    BRUITS[nom]();
+  } catch (e) {} // sans son, le jeu continue
+}
+function reveiller() {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+  } catch (e) {}
+}
+document.addEventListener("pointerdown", reveiller, true);
+document.addEventListener("keydown", reveiller, true);
 /*v5*/
 function music() {
   const a = sounds.musique || (sounds.musique = Object.assign(new Audio(ASSETS.audio.musique), { loop: true, volume: .18 }));
@@ -420,6 +480,7 @@ function typewriter(el, text, done, speed = 22) {
   timer = setInterval(() => {
     while (p < parts.length && c >= parts[p].t.length) { p++; c = 0; }
     if (p >= parts.length) return end();
+    if (c % 3 === 0 && parts[p].t[c] !== " " && $("#modal").hidden && !$("#view.title")) sound("voix");
     parts[p].node.textContent += parts[p].t[c++];
     el.scrollTop = el.scrollHeight;
   }, speed);
@@ -513,7 +574,7 @@ const screens = {
           <span class="n">${p.finale ? "La malle" : "Plaque n°" + (i + 1)}</span>
           <small>${!open ? "🔒 Verrouillée" : done ? "✔ " + (p.pieces.join("  ") || "Ouverte") : p.titre}</small></button>`;
       }).join("")}</div>`);
-    on(v, ".plate", (el) => { const p = puzzles[el.dataset.i]; showScreen(p.finale && S.solved[p.id] ? "reveal" : "puzzle", p.id); });
+    on(v, ".plate", (el) => { const p = puzzles[el.dataset.i]; if (!(p.finale && S.solved[p.id])) sound("enigme"); showScreen(p.finale && S.solved[p.id] ? "reveal" : "puzzle", p.id); });
   },
 
   puzzle(id) {
@@ -543,17 +604,24 @@ const screens = {
       });
     });
     const submit = () => {
-      if (done) return;
+      if (done || envoye) return;
       const inputs = [...v.querySelectorAll("input")];
       if (inputs.some((el) => !el.value.trim())) return inputs.find((el) => !el.value.trim()).focus();
       const good = p.champs.every((c, n) => c.reponses.some((r) => normalize(r, c.coordonnees) === normalize(inputs[n].value, c.coordonnees)));
       document.activeElement.blur();
+      envoye = true;
+      // on fige l'écran le temps du roulement, pour éviter un double envoi
+      v.inert = true; $("#menuBtn").disabled = true; sound("suspense");
+      setTimeout(() => { $("#menuBtn").disabled = false; verdict(good); }, 650);
+    };
+    let envoye = false;
+    const verdict = (good) => {
       if (good) {
         S.solved[p.id] = true; save(); sound("bravo");
         modal(`<div class="burst">✨🎩✨</div><h2>Bravo !</h2>
           <p>${p.finale ? "La serrure vient de céder..." : "Résolu ! Nouvelle pièce dans votre carnet : <strong>" + p.pieces.join(" et ") + "</strong>"}</p>
           <button class="btn main wide" data-a="next">Continuer</button>`, "good", true);
-        on($("#box"), '[data-a="next"]', () => { closeModal(); showScreen(p.finale ? "reveal" : "map"); });
+        on($("#box"), '[data-a="next"]', () => { closeModal(); sound(p.finale ? "ouverture" : "cadenas"); showScreen(p.finale ? "reveal" : "map"); });
       } else {
         sound("erreur");
         modal(`<h2>Hmm… Ce n'est pas tout à fait ça</h2><p>Une énigme a toujours une solution. Reprenons calmement.</p>
@@ -575,16 +643,16 @@ const screens = {
       <p class="sub">La position que la malle désigne</p><p class="coords">${REVELATION.coords}</p>
       <p>${REVELATION.invitation}</p><p><a href="${REVELATION.carte}" target="_blank" rel="noopener">🗺️ Ouvrir la carte</a></p></div>
       <button class="btn main wide" data-a="flip">Retourner la carte ↻</button></div>`);
-    on(v, '[data-a="flip"]', () => showScreen("verso"));
+    on(v, '[data-a="flip"]', () => { sound("carte"); showScreen("verso"); });
   },
 
   verso() {
     if (!puzzles.every((p) => S.solved[p.id])) return showScreen("map");
-    setScene({ ...sceneOf("verso"), decor: "verso", base: "revelation", prop: null }); sound("bravo");
+    setScene({ ...sceneOf("verso"), decor: "verso", base: "revelation", prop: null }); sound("grelots");
     const v = view("paper", `<div class="center"><div class="postcard">
       <p>${REVELATION.verso}</p><p class="stamp">${REVELATION.destination}</p></div>
       <div class="row"><button class="btn" data-a="back">↻ Recto</button><button class="btn" data-a="map">Les plaques</button></div></div>`);
-    on(v, '[data-a="back"]', () => showScreen("reveal"));
+    on(v, '[data-a="back"]', () => { sound("carte"); showScreen("reveal"); });
     on(v, '[data-a="map"]', () => showScreen("map"));
   }
 };
@@ -609,13 +677,13 @@ function closeModal() { $("#modal").hidden = true; $("#box").innerHTML = ""; }
 const closeBtn = '<button class="btn" data-a="close">Fermer</button>';
 
 function menu() {
-  modal(`<div style="font-size:40px">🎩</div><h2>Menu</h2>
+  sound("papier");
+  modal(`<div class="menu-tete"><h2>Menu</h2><button class="croix" data-a="close" aria-label="Fermer le menu">✕</button></div>
+    <button class="btn wide" data-a="title">Accueil</button>
     <button class="btn wide" data-a="map">Carte des plaques</button>
-    <button class="btn wide" data-a="book">Carnet de réponses</button>
-    <button class="btn wide" data-a="coins">Pièces-indices</button>
-    <button class="btn wide" data-a="title">Écran titre</button>
-    <button class="btn wide main" data-a="reset">Recommencer</button>
-    <button class="btn" data-a="close">Reprendre</button>`, "leather");
+    <div class="menu-duo"><button class="btn" data-a="book">Carnet de réponses</button><button class="btn" data-a="coins">Pièces-indices</button></div>
+    <button class="btn wide main" data-a="close">Reprendre</button>
+    <div class="menu-fin"><button data-a="reset">Recommencer</button></div>`, "leather");
   const b = $("#box");
   on(b, '[data-a="map"]', () => showScreen("map"));
   on(b, '[data-a="book"]', notebook);
@@ -643,6 +711,7 @@ function hints(p, fresh = -1) {
   on($("#box"), '[data-a="close"]', closeModal);
 }
 function memo(p) {
+  sound("papier");
   const m = S.memos[p.id] || (S.memos[p.id] = { txt: "", img: "" });
   modal(`<h2>Mémo</h2><div class="row"><button class="btn" data-a="draw">Griffonner</button><button class="btn" data-a="type">Écrire</button></div>
     <canvas class="pad" width="600" height="400"></canvas><textarea class="pad" hidden placeholder="Vos notes..."></textarea>
@@ -693,7 +762,7 @@ function confirmReset() {
   new MutationObserver(l=>l.forEach(m=>m.type==="childList"?m.addedNodes.forEach(fix):fix(m.target))).observe(document.body,{childList:true,subtree:true,characterData:true});
 })(E)})();/*FIN-ATELIER*//* ---------- Démarrage ---------- */
 $("#dialog").addEventListener("click", () => advance ? advance() : writer.skip());
-$("#menuBtn").addEventListener("click", () => { sound("clic"); menu(); });
+$("#menuBtn").addEventListener("click", menu);
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal" && !e.currentTarget.dataset.locked) closeModal(); });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("#modal").dataset.locked) closeModal();
